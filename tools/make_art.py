@@ -149,22 +149,21 @@ def header():
 header()
 
 def app_icon():
-    img = Image.new('RGBA', (512, 512))
-    gradient(img, [(0, 0), (512, 0), (512, 512), (0, 512)], (40, 115, 210), (255, 215, 150))
+    img = Image.new('RGBA', (512, 512), (24, 52, 112, 255))
     d = ImageDraw.Draw(img)
-    d.ellipse([360, 55, 455, 150], fill=(255, 236, 160))
-    pts = [(x, 360 - x * .16 + 14 * math.sin(x / 60)) for x in range(0, 513, 8)]
-    gradient(img, pts + [(512, 512), (0, 512)], (150, 100, 55), (70, 42, 22))
-    d.line(pts, fill=(105, 185, 65), width=30)
-    car = Image.open('assets/car0_0.png')  # 300 px per metre
-    wheel_img = Image.open('assets/wheel.png').resize((360, 360))
-    full = Image.new('RGBA', (car.width, 720))
-    full.alpha_composite(car, (0, 0))
-    for side in (-1.3, 1.3):
-        full.alpha_composite(wheel_img, (car.width // 2 + int(side * 300) - 180, int(1.65 * 300) - 180))
-    full = full.crop(full.getbbox())
-    full = full.resize((420, int(full.height * 420 / full.width)), Image.LANCZOS).rotate(9, Image.BICUBIC, expand=True)
-    img.alpha_composite(full, ((512 - full.width) // 2, 338 - full.height // 2 - 40))
+    d.ellipse([96, 60, 416, 380], fill=(255, 190, 50, 255))
+    d.polygon([(0, 400), (120, 330), (260, 370), (400, 270), (512, 300), (512, 512), (0, 512)], fill=(70, 160, 70, 255))
+    d.polygon([(0, 455), (160, 400), (300, 440), (430, 370), (512, 380), (512, 512), (0, 512)], fill=(120, 72, 40, 255))
+    flag = Image.new('RGBA', (240, 160))
+    f = ImageDraw.Draw(flag)
+    for x in range(6):
+        for y in range(4):
+            f.rectangle([x * 40, y * 40, x * 40 + 39, y * 40 + 39],
+                        fill=(255, 255, 255, 255) if (x + y) % 2 else (25, 25, 30, 255))
+    flag = flag.rotate(-8, Image.BICUBIC, expand=True)
+    d.line([(150, 85), (190, 405)], fill=(235, 238, 245, 255), width=20)
+    img.alpha_composite(flag, (152, 80))
+    d.ellipse([132, 62, 168, 98], fill=(235, 60, 40, 255))
     for folder, size in dict(mdpi=48, hdpi=72, xhdpi=96, xxhdpi=144, xxxhdpi=192).items():
         path = f'android/app/src/main/res/mipmap-{folder}'
         os.makedirs(path, exist_ok=True)
