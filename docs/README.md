@@ -1,7 +1,8 @@
-# مستندات
-- [نصب و اجرا](setup.md)
-- [معماری](architecture.md)
-- [فیزیک](modules/physics.md)
-- [پیشرفت و فروشگاه](modules/shop.md)
-- [رابط کاربری](modules/ui.md)
-- [صدا و اشتراک‌گذاری](modules/audio-share.md)
+# Documentation
+- [Setup](setup.md)
+- [Architecture](architecture.md)
+- [Physics](modules/physics.md)
+- [Progress and shop](modules/progress-shop.md)
+- [User interface](modules/ui.md)
+- [Audio and sharing](modules/audio-share.md)
+- [Release notes](release-notes/v1.0.0.md)

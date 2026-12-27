@@ -1,10 +1,8 @@
-# نصب و اجرا
-پیش‌نیاز: Flutter 3.38.1 (stable)، Android SDK و JDK 17.
+# Setup
+Install Flutter 3.38.1, the Android SDK and JDK 17, then follow the commands in the [README](../README.md).
 
-    flutter create --platforms=android --org ir.mugiwaras --project-name hill_drive .
-    flutter pub get
-    flutter test
-    flutter run
-    flutter build apk --release
+## Pipeline
+`.github/workflows/ci.yml` has two jobs. `test` runs `flutter test`. `build` depends on it, builds the release APK and uploads it as an artifact. For a `v*` tag it also creates a GitHub Release using `docs/release-notes/<tag>.md`, so add that file before tagging.
 
-CI روی push تست‌ها را اجرا می‌کند و فقط پس از موفقیت APK می‌سازد. tag با `v` یک Release می‌سازد.
+## Common problem
+A Gradle version error means the Flutter version differs from the one above.

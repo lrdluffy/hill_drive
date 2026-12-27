@@ -1,4 +1,5 @@
-# راهنمای توسعه
-- ساختار: `lib/` کد، `test/` تست، `docs/` مستندات.
-- منطق جدید را بدون وابستگی به Widget بنویسید و برایش تست بگذارید.
-- قبل از commit: `flutter test`. دستورها در `docs/setup.md`.
+# Repository guide
+- Code in `lib/`, tests in `test/`, documents in `docs/`, artwork script in `tools/`.
+- Keep game logic free of widgets and cover it with tests.
+- Run `flutter test` before committing. Use Flutter 3.38.1.
+- UI text is Persian; documentation is English.

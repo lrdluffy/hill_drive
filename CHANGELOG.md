@@ -1,45 +1,35 @@
 # Changelog
 
 ## 1.0.0 (2026-12-28)
-- نخستین نسخهٔ نهایی؛ توضیحات در docs/release-notes/v1.0.0.md
+- First final release, see `docs/release-notes/v1.0.0.md`
+- CI pinned to Flutter 3.38.1; documentation in English
 
 ## 0.12.0 (2026-12-28)
-- آیکن برنامه (پرچم مسابقه)
+- Racing-flag app icon
 
 ## 0.11.0 (2026-12-27)
-- نوار پایین، کاشی زمین‌ها، فونت وزیرمتن، تصویر سربرگ، منوی توقف با تنظیم صدا
+- Bottom action bar, terrain tiles, Persian font, header image, pause menu with sound settings
 
 ## 0.10.0 (2026-12-27)
-- تصاویر اختصاصی با tools/make_art.py، چرخ چرخان و زمین بافت‌دار
+- Original artwork, rotating wheels, textured ground
 
-## 0.9.0 (2026-12-27)
-- تصاویر خودرو (چهار رنگ)، لوگو، پدال‌ها و آیکن‌ها از مجموعهٔ طرح
-
-## 0.8.0 (2026-12-27)
-- طراحی جدید سه صفحه بر اساس طرح کاربر
-
-## 0.7.0 (2026-12-27)
-- فاصلهٔ باک‌ها ۱۰۰ متر؛ بازطراحی ظاهر صفحه‌ها و صحنهٔ بازی
+## 0.7.0 to 0.9.0 (2026-12-27)
+- Visual redesign of all screens
 
 ## 0.6.0 (2026-12-27)
-- گزینهٔ مسیر بی‌پایان؛ رفع فرورفتن چرخ‌ها در زمین هنگام فرود
+- Endless mode option; wheels no longer sink into the road
 
 ## 0.5.0 (2026-12-27)
-- مسیر بی‌پایان بدون خط پایان، مخزن سوخت، رفع خطای تعریف تکراری car
+- Fuel cans
 
 ## 0.4.0 (2026-12-26)
-- پس‌زمینه، بدنهٔ متفاوت خودروها، چرخ چرخان، سکه‌های مسیر و نوار سوخت
-
-## 0.3.1 (2026-12-26)
-- اثر وزن در باتلاق، جلوگیری از خرید دوباره با لمس سریع، اصلاح تست واژگونی
+- Background, road coins, fuel bar
 
 ## 0.3.0 (2026-12-26)
-- صدا و تنظیمات آن، اشتراک‌گذاری نتیجه، باز کردن خودرو با سکه، مستندات
-- محدودیت: هنوز روی دستگاه واقعی آزمایش نشده است
+- Sound, result sharing, car unlocking; weight and double-purchase fixes in 0.3.1
 
 ## 0.2.0 (2026-12-26)
-- فروشگاه، سه ارتقا، نیترو و رنگ
-- محدودیت: صدا و اشتراک‌گذاری هنوز نیست
+- Shop, upgrades, nitro, colors
 
 ## 0.1.0 (2026-12-26)
-- فیزیک، سه خودرو و سه زمین
+- Physics, three cars, three terrains
