@@ -36,6 +36,7 @@ enum RunState { running, finished, flipped, outOfFuel }
 
 class World {
   static const step = 1 / 120, gravity = 9.81, wheelDrop = 0.6, finishX = 250.0;
+  static const maxSamples = 3000;
   final CarSpec car;
   final Terrain terrain;
   double x = 0, y = 0, vx = 0, vy = 0, angle = 0, spin = 0, fuel = 100;
@@ -44,6 +45,10 @@ class World {
   int nitro;
   final bool endless;
   RunState state = RunState.running;
+
+  /// Car position and angle, ten samples per second, for the ghost car.
+  final track = <List<double>>[];
+  int _ticks = 0;
   static const coinStart = 12.0, coinGap = 8.0, canStart = 50.0, canGap = 100.0;
   final picked = <int>{}, usedCans = <int>{};
 
@@ -99,6 +104,9 @@ class World {
   }
 
   void _tick(bool gas, bool brake) {
+    if (_ticks++ % 12 == 0 && track.length < maxSamples) {
+      track.add([for (final v in [x, y, angle]) (v * 100).round() / 100]);
+    }
     final m = car.mass;
     final boost = nitroTime > 0;
     final driving = (gas || boost) && fuel > 0;

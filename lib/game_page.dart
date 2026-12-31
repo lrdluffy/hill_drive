@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:share_plus/share_plus.dart';
@@ -20,7 +21,10 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
   late World world = newWorld();
   bool recorded = false;
 
+  late List<List<double>> ghost;
+
   World newWorld() {
+    ghost = widget.profile.ghosts['${widget.car}-${widget.terrain}'] ?? const [];
     final l = widget.profile.levels[widget.car];
     return World(cars[widget.car], terrains[widget.terrain],
         engine: l[0], tires: l[1], suspension: l[2], nitro: widget.profile.nitro, endless: widget.profile.endless);
@@ -31,6 +35,7 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
     if (recorded) return;
     recorded = true;
     widget.profile.record(widget.terrain, world.x.toInt(), world.coins);
+    widget.profile.saveGhost(widget.car, widget.terrain, world.track);
     widget.save();
   }
 
@@ -126,6 +131,31 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
               angle: world.x / car.radius,
               child: Image.asset('assets/wheel.png')),
         ),
+    ]);
+  }
+
+  /// The best earlier run, drawn see-through at the same point in time.
+  Widget ghostSprite(BuildContext context, BoxConstraints box) {
+    final frame = world.track.length - 1;
+    if (frame < 0 || frame >= ghost.length) return const SizedBox();
+    const k = GamePainter.k;
+    final [x, y, angle] = ghost[frame];
+    final c = world.car;
+    final width = 2 * (c.halfBase + c.radius + 0.25) * k;
+    final axleX = x + World.wheelDrop * sin(angle);
+    final axleY = y - World.wheelDrop * cos(angle);
+    return Stack(children: [
+      Positioned(
+        left: box.maxWidth * 0.35 + (axleX - world.x) * k - width / 2,
+        top: box.maxHeight * 0.6 - (axleY - world.y) * k - 1.65 * k,
+        child: Transform.rotate(
+          angle: -angle,
+          origin: const Offset(0, 0.65 * k),
+          child: Opacity(
+              opacity: 0.35,
+              child: CarImage(widget.car, widget.profile.paint[widget.car], width)),
+        ),
+      ),
     ]);
   }
 
@@ -245,6 +275,7 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
       child: Scaffold(
         body: Stack(children: [
           Positioned.fill(child: CustomPaint(painter: GamePainter(world))),
+          Positioned.fill(child: LayoutBuilder(builder: ghostSprite)),
           Positioned.fill(child: LayoutBuilder(builder: carSprite)),
           SafeArea(
             child: Padding(

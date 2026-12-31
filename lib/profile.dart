@@ -25,6 +25,16 @@ class Profile {
   final paint = [0, 0, 0];
   final best = [0, 0, 0];
 
+  /// Best run of every car and terrain pair.
+  final ghosts = <String, List<List<double>>>{};
+
+  void saveGhost(int car, int terrain, List<List<double>> track) {
+    final old = ghosts['$car-$terrain'];
+    if (track.isNotEmpty && (old == null || track.last[0] > old.last[0])) {
+      ghosts['$car-$terrain'] = List.of(track);
+    }
+  }
+
   Profile();
 
   bool _pay(int cost) {
@@ -80,6 +90,7 @@ class Profile {
         'sfx': sfx,
         'muted': muted,
         'endless': endless,
+        'ghosts': ghosts,
       });
 
   Profile.decode(String text) {
@@ -91,6 +102,11 @@ class Profile {
     muted = j['muted'] as bool? ?? false;
     endless = j['endless'] as bool? ?? false;
     nitro = j['nitro'] as int;
+    for (final e in (j['ghosts'] as Map? ?? {}).entries) {
+      ghosts[e.key as String] = [
+        for (final s in e.value as List) [for (final v in s as List) (v as num).toDouble()]
+      ];
+    }
     for (var i = 0; i < 3; i++) {
       levels[i].setAll(0, (j['levels'][i] as List).cast<int>());
       owned[i].addAll((j['owned'][i] as List).cast<int>());
