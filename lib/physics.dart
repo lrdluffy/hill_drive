@@ -49,6 +49,7 @@ class World {
   /// Car position and angle, ten samples per second, for the ghost car.
   final track = <List<double>>[];
   int _ticks = 0;
+  double get time => _ticks * step;
   static const coinStart = 12.0, coinGap = 8.0, canStart = 50.0, canGap = 100.0;
   final picked = <int>{}, usedCans = <int>{};
 

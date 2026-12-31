@@ -6,6 +6,7 @@ import 'audio.dart';
 import 'painter.dart';
 import 'physics.dart';
 import 'profile.dart';
+import 'race.dart';
 import 'strings.dart';
 import 'style.dart';
 
@@ -13,7 +14,8 @@ class GamePage extends StatefulWidget {
   final int car, terrain;
   final Profile profile;
   final Future<void> Function() save;
-  const GamePage(this.profile, this.car, this.terrain, this.save, {super.key});
+  final Race? race; // set in an online race
+  const GamePage(this.profile, this.car, this.terrain, this.save, {super.key, this.race});
   @override
   State<GamePage> createState() => _GamePageState();
 }
@@ -25,11 +27,22 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
   late List<List<double>> ghost;
 
   World newWorld() {
-    ghost = widget.profile.ghosts['${widget.car}-${widget.terrain}'] ?? const [];
+    ghost = widget.race == null
+        ? widget.profile.ghosts['${widget.car}-${widget.terrain}'] ?? const []
+        : const [];
     final l = widget.profile.levels[widget.car];
     return World(cars[widget.car], terrains[widget.terrain],
-        engine: l[0], tires: l[1], suspension: l[2], nitro: widget.profile.nitro, endless: widget.profile.endless);
+        engine: l[0], tires: l[1], suspension: l[2], nitro: widget.profile.nitro, endless: widget.race == null && widget.profile.endless);
   }
+
+  double waited = 0, sinceReport = 0;
+
+  void report() => widget.race?.report(
+      world.x,
+      world.time,
+      world.state == RunState.finished
+          ? 'finished'
+          : world.state == RunState.running && !recorded ? 'waiting' : 'out');
 
   /// Adds the run's coins exactly once.
   void record() {
@@ -38,6 +51,7 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
     widget.profile.record(widget.terrain, world.x.toInt(), world.coins);
     widget.profile.saveGhost(widget.car, widget.terrain, world.track);
     widget.save();
+    report();
   }
 
   void useNitro() {
@@ -54,7 +68,10 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
 
   /// The run waits for the player after the app was in the background.
   void onHidden() {
-    if (world.state == RunState.running) {
+    if (world.state != RunState.running) return;
+    if (widget.race != null) {
+      leave(); // a race cannot wait for one player
+    } else {
       setState(() {
         paused = true;
         gas = brake = false;
@@ -69,6 +86,19 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
     ticker = createTicker((now) {
       final dt = (now - last).inMicroseconds / 1e6;
       last = now;
+      if (widget.race != null) {
+        sinceReport += dt;
+        if (sinceReport > 0.2) {
+          sinceReport = 0;
+          report();
+          setState(() {});
+        }
+        // Everybody starts after the same three second countdown.
+        if (waited < 3) {
+          setState(() => waited += dt);
+          return;
+        }
+      }
       if (paused || world.state != RunState.running) return;
       setState(() => world.advance(dt, gas: gas, brake: brake));
       if (world.state != RunState.running) {
@@ -211,6 +241,16 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
         Text(label, style: const TextStyle(color: navy)),
       ]);
 
+  List<Widget> raceResults() {
+    final race = widget.race!;
+    if (race.error != null) return [Text(tr('ارتباط قطع شد'))];
+    if (!race.over) return [Text(tr('در انتظار نتیجه‌ی دیگران'))];
+    return [
+      for (final (i, p) in race.players.indexed)
+        Text('${i + 1}. ${p['name']}: ${(p['x'] as num).floor()} ${tr('متر')}'),
+    ];
+  }
+
   Widget menu(String title, bool done) => Container(
         width: 340,
         clipBehavior: Clip.antiAlias,
@@ -244,13 +284,14 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
                 ]),
                 const SizedBox(height: 14),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                  if (!done)
+                  if (!done && widget.race == null)
                     round(Icons.play_arrow, tr('ادامه'), Colors.green,
                         () => setState(() => paused = false)),
                   if (done) round(Icons.share, tr('اشتراک‌گذاری'), Colors.green, share),
-                  round(Icons.replay, tr('دوباره'), orange, restart),
+                  if (widget.race == null) round(Icons.replay, tr('دوباره'), orange, restart),
                   round(Icons.home, tr('خروج'), navy, leave),
                 ]),
+                if (widget.race != null && done) ...raceResults(),
                 const Divider(),
                 SoundSettings(widget.profile, widget.save),
               ]),
@@ -269,9 +310,13 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
       RunState.running => tr('بازی متوقف است'),
     };
     return PopScope(
-      canPop: done,
+      canPop: done || widget.race != null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => paused = true);
+        if (didPop) {
+          record();
+        } else {
+          setState(() => paused = true);
+        }
       },
       child: Scaffold(
         body: Stack(children: [
@@ -286,6 +331,12 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
                   pill(Icons.route, Colors.lightBlueAccent, '${world.x.toInt()} ${tr('متر')}'),
                   pill(Icons.monetization_on, Colors.amber, '${world.coins}'),
                   const Spacer(),
+                  if (widget.race != null)
+                    IconButton.filled(
+                        tooltip: tr('خروج'),
+                        onPressed: leave,
+                        icon: const Icon(Icons.close))
+                  else
                   IconButton.filled(
                       tooltip: tr('توقف'),
                       onPressed: () => setState(() => paused = true),
@@ -308,6 +359,10 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
                     ),
                   ),
                 ]),
+                for (final p in widget.race?.players ?? const <Map<String, dynamic>>[])
+                  Text('${p['name']}: ${(p['x'] as num).floor()} ${tr('متر')}'),
+                if (widget.race != null && waited < 3)
+                  Text('${(3 - waited).ceil()}', style: const TextStyle(fontSize: 72)),
                 const Spacer(),
                 FilledButton.icon(
                     onPressed: world.nitro > 0 && world.nitroTime == 0 ? useNitro : null,

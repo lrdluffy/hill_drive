@@ -7,6 +7,8 @@ String tr(String fa) => english.value ? _en[fa] ?? fa : fa;
 
 const _en = {
   'تپه‌نورد': 'Hill Drive', 'آفرود': 'Off-road', 'مسابقه‌ای': 'Racer', 'خرچنگی': 'Crab', 'تپه‌های خاکی': 'Dirt hills', 'مسیر یخی': 'Ice road', 'باتلاق': 'Swamp',
+  'مسابقه آنلاین': 'Online race', 'آدرس سرور': 'Server address', 'نام شما': 'Your name', 'کد اتاق': 'Room code', 'ساخت اتاق': 'Create room', 'پیوستن': 'Join', 'منتظر شروع میزبان': 'Waiting for the host',
+  'اتصال به سرور ممکن نشد': 'Cannot reach the server', 'ارتباط قطع شد': 'Connection lost', 'اتاق پیدا نشد': 'Room not found', 'این اتاق وجود دارد': 'Room already exists', 'اتاق پر است': 'Room is full', 'مسابقه شروع شده است': 'Race already started', 'در انتظار نتیجه‌ی دیگران': 'Waiting for others',
   'قفل': 'Locked', 'سکه': 'coins', 'سکه‌ها': 'Coins', 'سکه کافی نیست': 'Not enough coins', 'متر': 'm', 'وزن': 'Weight', 'سرعت': 'Speed', 'شتاب': 'Accel', 'چسبندگی': 'Grip',
   'رکورد این زمین': 'Best here', 'مسیر بی‌پایان': 'Endless road', 'شروع مسابقه': 'Start race', 'فروشگاه و ارتقا': 'Shop and upgrades', 'تنظیمات صدا': 'Sound settings',
   'ذخیره ناموفق بود. فضای خالی گوشی را بررسی کنید.': 'Could not save. Check free space.', 'خواندن اطلاعات ذخیره‌شده ناموفق بود': 'Could not read saved data',

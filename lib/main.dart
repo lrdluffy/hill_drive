@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'audio.dart';
 import 'game_page.dart';
+import 'lobby_page.dart';
 import 'physics.dart';
 import 'profile.dart';
 import 'shop_page.dart';
@@ -280,6 +281,14 @@ class _HomePageState extends State<HomePage> {
                     for (final (i, t) in terrains.indexed)
                       Expanded(child: terrainTile(i, tr(t.name))),
                   ]),
+                  const SizedBox(height: 8),
+                  FilledButton.tonalIcon(
+                      icon: const Icon(Icons.people),
+                      label: Text(tr('مسابقه آنلاین')),
+                      onPressed: () => open(LobbyPage(
+                          terrain: terrain,
+                          onStart: (race, land) =>
+                              open(GamePage(p, car, land, save, race: race))))),
                   SwitchListTile(
                       title: Text(tr('مسیر بی‌پایان')),
                       value: p.endless,
