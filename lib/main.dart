@@ -5,6 +5,7 @@ import 'game_page.dart';
 import 'physics.dart';
 import 'profile.dart';
 import 'shop_page.dart';
+import 'strings.dart';
 import 'style.dart';
 
 void main() {
@@ -21,8 +22,11 @@ class HillApp extends StatelessWidget {
             fontFamily: 'Vazirmatn',
             colorSchemeSeed: sky,
             scaffoldBackgroundColor: cream),
-        builder: (_, child) =>
-            Directionality(textDirection: TextDirection.rtl, child: child!),
+        builder: (_, child) => ValueListenableBuilder(
+          valueListenable: english,
+          builder: (_, en, __) => Directionality(
+              textDirection: en ? TextDirection.ltr : TextDirection.rtl, child: child!),
+        ),
         home: const HomePage(),
       );
 }
@@ -63,6 +67,7 @@ class _HomePageState extends State<HomePage> {
       final text = prefs!.getString('profile');
       final loaded = text == null ? Profile() : Profile.decode(text);
       Sound.apply(loaded);
+      english.value = loaded.english;
       if (mounted) setState(() => profile = loaded);
     } catch (_) {
       if (mounted) setState(() => failed = true);
@@ -74,8 +79,8 @@ class _HomePageState extends State<HomePage> {
       if (!await prefs!.setString('profile', profile!.encode())) throw Exception();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('ذخیره ناموفق بود. فضای خالی گوشی را بررسی کنید.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('ذخیره ناموفق بود. فضای خالی گوشی را بررسی کنید.'))));
       }
     }
   }
@@ -89,7 +94,7 @@ class _HomePageState extends State<HomePage> {
     final had = p.unlocked.contains(i);
     if (!p.unlock(i)) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('سکه کافی نیست')));
+          .showSnackBar(SnackBar(content: Text(tr('سکه کافی نیست'))));
       return;
     }
     setState(() => car = i);
@@ -146,14 +151,14 @@ class _HomePageState extends State<HomePage> {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c.name,
+                Text(tr(c.name),
                     style: const TextStyle(
                         fontSize: 20, fontWeight: FontWeight.bold, color: navy)),
-                if (!p.unlocked.contains(i)) Text('قفل، ${carCosts[i]} سکه'),
-                bar('سرعت', c.maxSpeed / 24),
-                bar('شتاب', c.accel / 10),
-                bar('چسبندگی', c.grip / 1.2),
-                Text('وزن: ${c.mass.toInt()}', style: const TextStyle(color: navy)),
+                if (!p.unlocked.contains(i)) Text('${tr('قفل')}، ${carCosts[i]} ${tr('سکه')}'),
+                bar(tr('سرعت'), c.maxSpeed / 24),
+                bar(tr('شتاب'), c.accel / 10),
+                bar(tr('چسبندگی'), c.grip / 1.2),
+                Text('${tr('وزن')}: ${c.mass.toInt()}', style: const TextStyle(color: navy)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -196,11 +201,11 @@ class _HomePageState extends State<HomePage> {
                                 fontFamily: 'Vazirmatn', fontSize: 22)),
                         onPressed: () => open(GamePage(p, car, terrain, save)),
                         icon: const Icon(Icons.flag),
-                        label: const Text('شروع مسابقه')),
+                        label: Text(tr('شروع مسابقه'))),
                   ),
                   const SizedBox(width: 10),
                   IconButton.filled(
-                      tooltip: 'فروشگاه و ارتقا',
+                      tooltip: tr('فروشگاه و ارتقا'),
                       style: IconButton.styleFrom(
                           backgroundColor: navy, fixedSize: const Size(60, 60)),
                       iconSize: 30,
@@ -212,15 +217,15 @@ class _HomePageState extends State<HomePage> {
       body: failed
           ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('خواندن اطلاعات ذخیره‌شده ناموفق بود'),
-              FilledButton(onPressed: load, child: const Text('تلاش دوباره')),
+              Text(tr('خواندن اطلاعات ذخیره‌شده ناموفق بود')),
+              FilledButton(onPressed: load, child: Text(tr('تلاش دوباره'))),
               if (prefs != null)
                 TextButton(
                     onPressed: () async {
                       await prefs!.remove('profile');
                       await load();
                     },
-                    child: const Text('حذف پیشرفت و شروع از نو')),
+                    child: Text(tr('حذف پیشرفت و شروع از نو'))),
             ]))
           : p == null
               ? const Center(child: CircularProgressIndicator())
@@ -233,7 +238,7 @@ class _HomePageState extends State<HomePage> {
                       child: Stack(alignment: Alignment.center, children: [
                         Image.asset('assets/header.png',
                             height: 150, width: double.infinity, fit: BoxFit.cover),
-                        const Text('تپه‌نورد',
+                        Text(tr('تپه‌نورد'),
                             style: TextStyle(
                                 fontSize: 52,
                                 fontWeight: FontWeight.bold,
@@ -247,7 +252,7 @@ class _HomePageState extends State<HomePage> {
                       top: 8,
                       start: 8,
                       child: IconButton.filled(
-                          tooltip: 'تنظیمات صدا',
+                          tooltip: tr('تنظیمات صدا'),
                           icon: const Icon(Icons.settings),
                           onPressed: () => showModalBottomSheet(
                               context: context,
@@ -257,19 +262,26 @@ class _HomePageState extends State<HomePage> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                        'سکه‌ها: ${p.coins}    رکورد این زمین: ${p.best[terrain]} متر',
+                        '${tr('سکه‌ها')}: ${p.coins}    ${tr('رکورد این زمین')}: ${p.best[terrain]} ${tr('متر')}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, color: navy)),
                   ),
                   for (final (i, c) in cars.indexed) carCard(p, i, c),
                   const SizedBox(height: 4),
+                  SwitchListTile(
+                      title: const Text('English'),
+                      value: p.english,
+                      onChanged: (v) {
+                        setState(() => english.value = p.english = v);
+                        save();
+                      }),
                   Row(children: [
                     for (final (i, t) in terrains.indexed)
-                      Expanded(child: terrainTile(i, t.name)),
+                      Expanded(child: terrainTile(i, tr(t.name))),
                   ]),
                   SwitchListTile(
-                      title: const Text('مسیر بی‌پایان'),
+                      title: Text(tr('مسیر بی‌پایان')),
                       value: p.endless,
                       onChanged: (v) {
                         setState(() => p.endless = v);

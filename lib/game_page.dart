@@ -6,6 +6,7 @@ import 'audio.dart';
 import 'painter.dart';
 import 'physics.dart';
 import 'profile.dart';
+import 'strings.dart';
 import 'style.dart';
 
 class GamePage extends StatefulWidget {
@@ -86,12 +87,12 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
 
   Future<void> share() async {
     try {
-      await Share.share('تپه‌نورد: با خودروی ${world.car.name} در ${world.terrain.name} '
-          '${world.x.toInt()} متر رفتم و ${world.coins} سکه گرفتم.');
+      await Share.share('${tr('تپه‌نورد')}: ${tr('با خودروی')} ${tr(world.car.name)} ${tr('در')} ${tr(world.terrain.name)} '
+          '${world.x.toInt()} ${tr('متر')} ${tr('رفتم و')} ${world.coins} ${tr('سکه گرفتم.')}');
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('پنجرهٔ اشتراک‌گذاری باز نشد. دوباره تلاش کنید.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('پنجرهٔ اشتراک‌گذاری باز نشد. دوباره تلاش کنید.'))));
       }
     }
   }
@@ -230,7 +231,7 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
                         fontSize: 22,
                         color: Colors.white,
                         fontWeight: FontWeight.bold)),
-                Text('${world.car.name} در ${world.terrain.name}',
+                Text('${tr(world.car.name)} ${tr('در')} ${tr(world.terrain.name)}',
                     style: const TextStyle(color: Colors.white70)),
               ]),
             ),
@@ -238,17 +239,17 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
               padding: const EdgeInsets.all(14),
               child: Column(children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  pill(Icons.route, Colors.lightBlueAccent, '${world.x.toInt()} متر'),
-                  pill(Icons.monetization_on, gold, '${world.coins} سکه'),
+                  pill(Icons.route, Colors.lightBlueAccent, '${world.x.toInt()} ${tr('متر')}'),
+                  pill(Icons.monetization_on, gold, '${world.coins} ${tr('سکه')}'),
                 ]),
                 const SizedBox(height: 14),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                   if (!done)
-                    round(Icons.play_arrow, 'ادامه', Colors.green,
+                    round(Icons.play_arrow, tr('ادامه'), Colors.green,
                         () => setState(() => paused = false)),
-                  if (done) round(Icons.share, 'اشتراک‌گذاری', Colors.green, share),
-                  round(Icons.replay, 'دوباره', orange, restart),
-                  round(Icons.home, 'خروج', navy, leave),
+                  if (done) round(Icons.share, tr('اشتراک‌گذاری'), Colors.green, share),
+                  round(Icons.replay, tr('دوباره'), orange, restart),
+                  round(Icons.home, tr('خروج'), navy, leave),
                 ]),
                 const Divider(),
                 SoundSettings(widget.profile, widget.save),
@@ -262,10 +263,10 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) {
     final done = world.state != RunState.running;
     final title = switch (world.state) {
-      RunState.finished => 'به خط پایان رسیدی',
-      RunState.flipped => 'خودرو واژگون شد',
-      RunState.outOfFuel => 'سوخت تمام شد',
-      RunState.running => 'بازی متوقف است',
+      RunState.finished => tr('به خط پایان رسیدی'),
+      RunState.flipped => tr('خودرو واژگون شد'),
+      RunState.outOfFuel => tr('سوخت تمام شد'),
+      RunState.running => tr('بازی متوقف است'),
     };
     return PopScope(
       canPop: done,
@@ -282,11 +283,11 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
               padding: const EdgeInsets.all(16),
               child: Column(children: [
                 Row(children: [
-                  pill(Icons.route, Colors.lightBlueAccent, '${world.x.toInt()} متر'),
+                  pill(Icons.route, Colors.lightBlueAccent, '${world.x.toInt()} ${tr('متر')}'),
                   pill(Icons.monetization_on, Colors.amber, '${world.coins}'),
                   const Spacer(),
                   IconButton.filled(
-                      tooltip: 'توقف',
+                      tooltip: tr('توقف'),
                       onPressed: () => setState(() => paused = true),
                       icon: const Icon(Icons.pause)),
                 ]),
@@ -302,7 +303,7 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
                         minHeight: 14,
                         backgroundColor: Colors.white70,
                         color: world.fuel < 25 ? Colors.red : Colors.green,
-                        semanticsLabel: 'سوخت',
+                        semanticsLabel: tr('سوخت'),
                       ),
                     ),
                   ),
@@ -312,17 +313,17 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
                     onPressed: world.nitro > 0 && world.nitroTime == 0 ? useNitro : null,
                     icon: const Icon(Icons.bolt),
                     label: Text(world.nitroTime > 0
-                        ? 'نیترو ${world.nitroTime.ceil()} ثانیه'
-                        : 'نیترو (${world.nitro})')),
+                        ? '${tr('نیترو')} ${world.nitroTime.ceil()} ${tr('ثانیه')}'
+                        : '${tr('نیترو')} (${world.nitro})')),
                 const SizedBox(height: 12),
                 Row(
                   textDirection: TextDirection.ltr,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    pedal('brake', 'ترمز', brake, 130,
+                    pedal('brake', tr('ترمز'), brake, 130,
                         (v) => brake = v),
-                    pedal('gas', 'گاز', gas, 150,
+                    pedal('gas', tr('گاز'), gas, 150,
                         (v) => gas = v),
                   ],
                 ),

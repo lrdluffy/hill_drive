@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'audio.dart';
 import 'physics.dart';
 import 'profile.dart';
+import 'strings.dart';
 import 'style.dart';
 
 class ShopPage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _ShopPageState extends State<ShopPage> {
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('سکه کافی نیست')));
+        ..showSnackBar(SnackBar(content: Text(tr('سکه کافی نیست'))));
     }
   }
 
@@ -68,25 +69,25 @@ class _ShopPageState extends State<ShopPage> {
           backgroundColor: sky,
           foregroundColor: Colors.white,
           centerTitle: true,
-          title: Text('فروشگاه ${cars[car].name}')),
+          title: Text('${tr('فروشگاه')} ${tr(cars[car].name)}')),
       body: Container(
         decoration: background,
         child: ListView(padding: const EdgeInsets.all(14), children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text('سکه‌ها: ${p.coins}',
+          child: Text('${tr('سکه‌ها')}: ${p.coins}',
               style: const TextStyle(
                   fontSize: 18, color: navy, fontWeight: FontWeight.bold)),
         ),
         for (var i = 0; i < 3; i++)
           item(
               'up$i',
-              '${upgradeNames[i]}، سطح ${p.levels[car][i]} از ۳',
-              upgradeEffects[i],
-              p.levels[car][i] == 3 ? 'کامل' : '${upgradeCosts[p.levels[car][i]]} سکه',
+              '${tr(upgradeNames[i])}، ${tr('سطح')} ${p.levels[car][i]} ${tr('از ۳')}',
+              tr(upgradeEffects[i]),
+              p.levels[car][i] == 3 ? tr('کامل') : '${upgradeCosts[p.levels[car][i]]} ${tr('سکه')}',
               p.levels[car][i] == 3 ? null : () => buy(() => p.upgrade(car, i))),
-        item('nitro', 'نیترو، موجودی ${p.nitro}', '۳ ثانیه شتاب اضافه',
-            '$nitroCost سکه', () => buy(p.buyNitro)),
+        item('nitro', '${tr('نیترو')}، ${tr('موجودی')} ${p.nitro}', '۳ ثانیه شتاب اضافه',
+            '$nitroCost ${tr('سکه')}', () => buy(p.buyNitro)),
         Center(
           child: Container(
             decoration: const BoxDecoration(
@@ -98,7 +99,7 @@ class _ShopPageState extends State<ShopPage> {
         Wrap(spacing: 8, alignment: WrapAlignment.center, children: [
           for (var i = 0; i < paints.length; i++)
             ChoiceChip(
-                label: Text(paintNames[i]),
+                label: Text(tr(paintNames[i])),
                 selected: preview == i,
                 onSelected: (_) => setState(() => preview = i)),
         ]),
@@ -111,8 +112,8 @@ class _ShopPageState extends State<ShopPage> {
               ? null
               : () => buy(() => p.choosePaint(car, preview)),
           child: Text(p.paint[car] == preview
-              ? 'رنگ فعلی'
-              : owned ? 'انتخاب رنگ' : 'خرید با ${paintCosts[preview]} سکه'),
+              ? tr('رنگ فعلی')
+              : owned ? tr('انتخاب رنگ') : '${tr('خرید با')} ${paintCosts[preview]} ${tr('سکه')}'),
         ),
       ])),
     );

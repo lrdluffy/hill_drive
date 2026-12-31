@@ -18,7 +18,7 @@ const paintCosts = [0, 2, 3, 5];
 class Profile {
   int coins = 0, nitro = 0;
   double music = 0.5, sfx = 0.8;
-  bool muted = false, endless = false;
+  bool muted = false, endless = false, english = false;
   final unlocked = <int>{0};
   final levels = List.generate(3, (_) => [0, 0, 0]);
   final owned = List.generate(3, (_) => <int>{0});
@@ -90,6 +90,7 @@ class Profile {
         'sfx': sfx,
         'muted': muted,
         'endless': endless,
+        'english': english,
         'ghosts': ghosts,
       });
 
@@ -101,6 +102,7 @@ class Profile {
     sfx = (j['sfx'] as num? ?? 0.8).toDouble();
     muted = j['muted'] as bool? ?? false;
     endless = j['endless'] as bool? ?? false;
+    english = j['english'] as bool? ?? false;
     nitro = j['nitro'] as int;
     for (final e in (j['ghosts'] as Map? ?? {}).entries) {
       ghosts[e.key as String] = [

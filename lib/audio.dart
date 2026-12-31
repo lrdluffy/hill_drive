@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'profile.dart';
+import 'strings.dart';
 
 /// Audio failures are logged and never stop the game.
 class Sound {
@@ -60,12 +61,12 @@ class _SoundSettingsState extends State<SoundSettings> {
     final p = widget.profile;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       SwitchListTile(
-          title: const Text('قطع صدا'),
+          title: Text(tr('قطع صدا')),
           value: p.muted,
           onChanged: (v) => change(() => p.muted = v)),
-      const Text('موسیقی'),
+      Text(tr('موسیقی')),
       Slider(value: p.music, onChanged: (v) => change(() => p.music = v)),
-      const Text('افکت‌ها'),
+      Text(tr('افکت‌ها')),
       Slider(value: p.sfx, onChanged: (v) => change(() => p.sfx = v)),
     ]);
   }
