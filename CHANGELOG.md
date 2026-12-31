@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (2027-01-01)
+- Added: ghost car, English language, online race with its relay server
+- Fixed: a run now pauses when the app goes to the background
+- Known limitations: the race server has no TLS, authentication or reconnect
+
 ## 1.0.0 (2026-12-28)
 - First final release, see `docs/release-notes/v1.0.0.md`
 - CI pinned to Flutter 3.38.1; documentation in English
