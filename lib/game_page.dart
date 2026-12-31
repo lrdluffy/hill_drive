@@ -44,9 +44,22 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
   Duration last = Duration.zero;
   bool gas = false, brake = false, paused = false;
 
+  late final AppLifecycleListener lifecycle;
+
+  /// The run waits for the player after the app was in the background.
+  void onHidden() {
+    if (world.state == RunState.running) {
+      setState(() {
+        paused = true;
+        gas = brake = false;
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    lifecycle = AppLifecycleListener(onHide: onHidden);
     ticker = createTicker((now) {
       final dt = (now - last).inMicroseconds / 1e6;
       last = now;
@@ -61,6 +74,7 @@ class _GamePageState extends State<GamePage> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    lifecycle.dispose();
     ticker.dispose();
     super.dispose();
   }
