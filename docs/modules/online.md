@@ -1,6 +1,7 @@
 # Online race
 ## Server
 `dart server/relay.dart` listens on port 8080 (or `PORT`). The file has no package dependencies, so it can be copied to any machine with Dart. Players enter `ws://<server-address>:8080`.
+The server runs as the hill-relay systemd service on port 8080.
 
 ## Flow
 One player creates a room with a code, others join with it. The host's selected terrain is used and the host starts the race. Each phone runs its own physics after a 3 second countdown and reports its distance every 0.2 s. Finishers rank by time, others by distance.

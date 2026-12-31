@@ -1,0 +1,13 @@
+[Unit]
+Description=Hill Drive race relay
+After=network.target
+
+[Service]
+ExecStart=/opt/hill-relay/relay
+Environment=PORT=8080
+DynamicUser=yes
+Restart=always
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

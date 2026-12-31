@@ -14,7 +14,7 @@ class LobbyPage extends StatefulWidget {
 }
 
 class _LobbyPageState extends State<LobbyPage> {
-  final server = TextEditingController(text: 'ws://192.168.1.10:8080'),
+  final server = TextEditingController(text: 'ws://92.114.51.58:8080'),
       room = TextEditingController(),
       name = TextEditingController();
   Race? race;
